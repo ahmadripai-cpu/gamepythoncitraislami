@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Quest: Petualangan Code Pertama</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0f172a; /* Slate 900 */
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .terminal-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        /* Custom scrollbar untuk nuansa retro IDE */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .correct-blink {
+            animation: success-pulse 0.5s ease-out;
+        }
+        @keyframes success-pulse {
+            0% { border-color: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            100% { border-color: #10b981; box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER & STATUS BAR -->
+    <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-500 text-slate-950 p-2 rounded-lg font-bold flex items-center justify-center">
+                    <i class="fab fa-python text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-wider bg-gradient-to-r from-yellow-400 to-blue-400 bg-clip-text text-transparent">PYTHON QUEST</h1>
+                    <p class="text-xs text-slate-400 font-medium">Informatika Kelas 10 - Algoritma Pemrograman</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <!-- Score Display -->
+                <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <i class="fas fa-trophy text-yellow-400"></i>
+                    <span class="text-sm font-semibold">SKOR: <span id="global-score" class="text-yellow-400 font-bold text-lg">0</span></span>
+                </div>
+                <!-- Audio Toggle -->
+                <button id="audio-toggle" onclick="toggleMute()" class="text-slate-400 hover:text-white transition p-2 bg-slate-800 rounded-lg">
+                    <i id="audio-icon" class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME LAYOUT -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center items-center">
+        
+        <!-- ================= START SCREEN ================= -->
+        <div id="screen-start" class="w-full max-w-2xl bg-slate-900 rounded-2xl border border-slate-800 p-8 text-center terminal-shadow">
+            <div class="inline-block bg-yellow-500/10 text-yellow-400 p-4 rounded-full mb-6">
+                <i class="fab fa-python text-5xl animate-bounce"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold mb-3">Selamat Datang, Programmer Muda!</h2>
+            <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+                Python adalah bahasa pemrograman yang sangat ramah pemula karena sintaksnya mirip dengan bahasa Inggris. 
+                Mari selesaikan 4 zona tantangan untuk menguasai dasar-dasar Python dan raih sertifikat kelulusanmu!
+            </p>
+            
+            <div class="bg-slate-950 rounded-xl p-4 mb-8 text-left border border-slate-800">
+                <h3 class="text-xs font-bold text-yellow-400 uppercase tracking-widest mb-2"><i class="fas fa-info-circle mr-2"></i>Misi Anda:</h3>
+                <ul class="text-xs text-slate-300 space-y-2 code-font">
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Zona 1: Pisahkan variabel valid vs salah</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Zona 2: Susun struktur Input & Output</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Zona 3: Pecahkan jalur logika If-Else</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Zona 4: Simulasikan Counter Perulangan (Loop)</li>
+                </ul>
+            </div>
+
+            <button onclick="changeScreen('screen-zone1'); initZone1();" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-500 to-amber-500 text-slate-950 rounded-xl font-bold text-lg hover:brightness-110 transition shadow-lg shadow-yellow-500/20">
+                Mulai Petualangan <i class="fas fa-terminal ml-2"></i>
+            </button>
+        </div>
+
+        <!-- ================= ZONA 1: VARIABLES ================= -->
+        <div id="screen-zone1" class="hidden w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Sidebar Edukasi -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold bg-yellow-500/10 text-yellow-400 px-3 py-1 rounded-full uppercase">Materi A & B</span>
+                    <h3 class="text-xl font-extrabold mt-3 mb-4">Kenapa Python & Aturan Variabel</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Python sangat populer karena mudah dibaca (human-readable). Di Python kita menggunakan <strong>Variabel</strong> untuk menyimpan data.
+                    </p>
+                    <div class="space-y-2 text-[11px] code-font bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-400">
+                        <p class="text-yellow-400"># Aturan Variabel:</p>
+                        <p>1. Tidak boleh ada spasi (gunakan <span class="text-blue-400">_</span> )</p>
+                        <p>2. Tidak boleh diawali angka (<span class="text-red-400">1nama = SALAH</span>)</p>
+                        <p>3. Case Sensitive (<span class="text-blue-400">Umur</span> ≠ <span class="text-blue-400">umur</span>)</p>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-slate-800 mt-4 text-xs text-slate-400">
+                    Selesaikan tantangan di samping untuk membuka Zona 2!
+                </div>
+            </div>
+
+            <!-- Area Interaktif -->
+            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold mb-2 flex items-center gap-2 text-blue-400">
+                        <i class="fas fa-boxes-stacked"></i> Zona 1: Variable Inspector
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-6">Seret atau pindahkan deklarasi variabel di bawah ini ke keranjang yang sesuai!</p>
+
+                    <!-- Pool of draggable variables -->
+                    <div id="variable-pool" class="flex flex-wrap gap-3 mb-8 p-4 bg-slate-950 rounded-xl border border-slate-800 justify-center">
+                        <!-- Card variable akan di-inject disini -->
+                    </div>
+
+                    <!-- Target Zones -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div id="zone1-valid" class="bg-green-500/5 border-2 border-dashed border-green-500/30 rounded-xl p-4 min-h-[150px] flex flex-col items-center">
+                            <span class="text-xs font-bold text-green-400 uppercase mb-3"><i class="fas fa-check-circle mr-1"></i> VALID (Bisa Digunakan)</span>
+                            <div class="drop-area w-full flex flex-col gap-2"></div>
+                        </div>
+                        <div id="zone1-invalid" class="bg-red-500/5 border-2 border-dashed border-red-500/30 rounded-xl p-4 min-h-[150px] flex flex-col items-center">
+                            <span class="text-xs font-bold text-red-400 uppercase mb-3"><i class="fas fa-times-circle mr-1"></i> SALAH (Melanggar Aturan)</span>
+                            <div class="drop-area w-full flex flex-col gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end gap-3 border-t border-slate-800 pt-4">
+                    <button id="btn-check-zone1" onclick="checkZone1()" class="px-6 py-3 bg-blue-500 text-slate-950 font-bold rounded-lg hover:brightness-110 transition">
+                        Periksa Kode <i class="fas fa-microchip ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ZONA 2: INPUT & OUTPUT ================= -->
+        <div id="screen-zone2" class="hidden w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Sidebar Edukasi -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold bg-yellow-500/10 text-yellow-400 px-3 py-1 rounded-full uppercase">Materi C</span>
+                    <h3 class="text-xl font-extrabold mt-3 mb-4">Input & Output</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Komputer berinteraksi dengan kita menggunakan perintah output (<code class="text-yellow-400 code-font">print()</code>) untuk menampilkan info, dan input (<code class="text-yellow-400 code-font">input()</code>) untuk menangkap ketikan keyboard kita.
+                    </p>
+                    <div class="space-y-2 text-[11px] code-font bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-400">
+                        <p class="text-yellow-400"># Contoh:</p>
+                        <p>print("Hai!") <span class="text-slate-500"># Output</span></p>
+                        <p>nama = input("Siapa?") <span class="text-slate-500"># Input</span></p>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-slate-800 mt-4 text-xs text-slate-400">
+                    Urutkan instruksi agar komputer dapat menyapa pengguna secara interaktif!
+                </div>
+            </div>
+
+            <!-- Area Interaktif -->
+            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold mb-2 flex items-center gap-2 text-cyan-400">
+                        <i class="fas fa-terminal"></i> Zona 2: Console Terminal Builder
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-6">Misi: Bangun sebuah program interaktif yang meminta nama pengguna lalu menyapanya. Susun balok kode di bawah ini dengan urutan yang benar!</p>
+
+                    <!-- Drag blocks pool -->
+                    <div class="mb-4">
+                        <span class="text-xs text-slate-400 font-bold block mb-2">Balok Kode (Drag & Drop):</span>
+                        <div id="code-blocks-pool" class="flex flex-col gap-2 p-3 bg-slate-950 rounded-xl border border-slate-800 min-h-[100px]">
+                            <!-- Balok kode di-inject di sini -->
+                        </div>
+                    </div>
+
+                    <!-- Target Area -->
+                    <div>
+                        <span class="text-xs text-slate-400 font-bold block mb-2">Editor Program Python (.py):</span>
+                        <div id="editor-dropzone" class="flex flex-col gap-2 p-4 bg-slate-950 rounded-xl border-2 border-dashed border-slate-800 min-h-[120px]">
+                            <!-- Area tempat menaruh kode urutan -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-between gap-3 border-t border-slate-800 pt-4">
+                    <button onclick="resetZone2()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition">
+                        Reset Editor
+                    </button>
+                    <button onclick="checkZone2()" class="px-6 py-3 bg-cyan-500 text-slate-950 font-bold rounded-lg hover:brightness-110 transition">
+                        Jalankan Program <i class="fas fa-play ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ZONA 3: CONDITIONALS ================= -->
+        <div id="screen-zone3" class="hidden w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Sidebar Edukasi -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold bg-yellow-500/10 text-yellow-400 px-3 py-1 rounded-full uppercase">Materi D</span>
+                    <h3 class="text-xl font-extrabold mt-3 mb-4">Percabangan (If-Else)</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Percabangan digunakan komputer untuk mengambil keputusan. Kata kunci yang digunakan adalah <code class="text-yellow-400 code-font">if</code>, <code class="text-yellow-400 code-font">elif</code> (else if), dan <code class="text-yellow-400 code-font">else</code>.
+                    </p>
+                    <div class="space-y-1 text-[11px] code-font bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-400">
+                        <p class="text-yellow-400">if nilai >= 90:</p>
+                        <p class="pl-4">print("Predikat A")</p>
+                        <p class="text-yellow-400">else:</p>
+                        <p class="pl-4">print("Predikat C")</p>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-slate-800 mt-4 text-xs text-slate-400">
+                    Bantu server kami mengirimkan predikat nilai yang akurat berdasarkan input!
+                </div>
+            </div>
+
+            <!-- Area Interaktif -->
+            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold mb-2 flex items-center gap-2 text-emerald-400">
+                        <i class="fas fa-code-branch"></i> Zona 3: Decision Gate
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-6">Misi: Server menerima data <code class="text-yellow-400 code-font">nilai = 75</code>. Jalankan logika percabangan di bawah, dan ketuk tombol hasil output konsol yang paling benar!</p>
+
+                    <!-- Visual Code Editor -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 code-font text-sm leading-relaxed mb-6">
+                        <div class="flex items-center gap-2 mb-4 text-xs text-slate-500 border-b border-slate-800 pb-2">
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            <span class="ml-2">decision_engine.py</span>
+                        </div>
+                        <div><span class="text-blue-400">nilai</span> = <span class="text-amber-400">75</span></div>
+                        <div class="mt-2"><span class="text-pink-400">if</span> <span class="text-blue-400">nilai</span> >= <span class="text-amber-400">90</span>:</div>
+                        <div class="pl-6 text-green-400">print(<span class="text-orange-300">"Predikat A: Sangat Baik"</span>)</div>
+                        <div class="mt-1"><span class="text-pink-400">elif</span> <span class="text-blue-400">nilai</span> >= <span class="text-amber-400">75</span>:</div>
+                        <div class="pl-6 text-green-400">print(<span class="text-orange-300">"Predikat B: Baik"</span>)</div>
+                        <div class="mt-1"><span class="text-pink-400">else</span>:</div>
+                        <div class="pl-6 text-green-400">print(<span class="text-orange-300">"Predikat C: Perlu Belajar Lagi"</span>)</div>
+                    </div>
+
+                    <!-- Output Choices -->
+                    <div class="space-y-3">
+                        <span class="text-xs text-slate-400 font-bold block">Tebak Output Terminal:</span>
+                        <button onclick="selectChoice3(0)" id="choice3-0" class="w-full p-4 text-left border border-slate-800 hover:border-emerald-500 bg-slate-950 rounded-xl transition flex items-center justify-between">
+                            <span class="code-font text-sm">Predikat A: Sangat Baik</span>
+                            <i class="far fa-circle text-slate-600 select-icon"></i>
+                        </button>
+                        <button onclick="selectChoice3(1)" id="choice3-1" class="w-full p-4 text-left border border-slate-800 hover:border-emerald-500 bg-slate-950 rounded-xl transition flex items-center justify-between">
+                            <span class="code-font text-sm">Predikat B: Baik</span>
+                            <i class="far fa-circle text-slate-600 select-icon"></i>
+                        </button>
+                        <button onclick="selectChoice3(2)" id="choice3-2" class="w-full p-4 text-left border border-slate-800 hover:border-emerald-500 bg-slate-950 rounded-xl transition flex items-center justify-between">
+                            <span class="code-font text-sm">Predikat C: Perlu Belajar Lagi</span>
+                            <i class="far fa-circle text-slate-600 select-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end border-t border-slate-800 pt-4">
+                    <button onclick="checkZone3()" class="px-6 py-3 bg-emerald-500 text-slate-950 font-bold rounded-lg hover:brightness-110 transition">
+                        Validasi Logika <i class="fas fa-check-double ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ZONA 4: LOOP REACTOR ================= -->
+        <div id="screen-zone4" class="hidden w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Sidebar Edukasi -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold bg-yellow-500/10 text-yellow-400 px-3 py-1 rounded-full uppercase">Materi E</span>
+                    <h3 class="text-xl font-extrabold mt-3 mb-4">Perulangan (Looping)</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        Komputer tidak pernah bosan melakukan perintah berulang kali. <code class="text-yellow-400 code-font">while</code> loop akan mengulang blok kode selama suatu syarat bernilai benar (<code class="text-green-400">True</code>).
+                    </p>
+                    <div class="space-y-1 text-[11px] code-font bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-400">
+                        <p class="text-yellow-400">baterai = 10</p>
+                        <p class="text-yellow-400">while baterai > 0:</p>
+                        <p class="pl-4">baterai = baterai - 5</p>
+                    </div>
+                </div>
+                <div class="pt-6 border-t border-slate-800 mt-4 text-xs text-slate-400">
+                    Gunakan panel debugger interaktif di sebelah untuk menguji perulangan langkah demi langkah!
+                </div>
+            </div>
+
+            <!-- Area Interaktif -->
+            <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold mb-2 flex items-center gap-2 text-yellow-400">
+                        <i class="fas fa-rotate"></i> Zona 4: Loop Step-Debugger
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-6">Misi: Tekan tombol "LANGKAH" untuk menjalankan simulasi kode program dan lihat bagaimana isi variabel berubah di dalam memori komputer!</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <!-- Code panel -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 code-font text-xs leading-relaxed">
+                            <p id="line-1" class="py-0.5"><span class="text-blue-400">baterai</span> = <span class="text-amber-400">10</span></p>
+                            <p id="line-2" class="py-0.5"><span class="text-pink-400">while</span> <span class="text-blue-400">baterai</span> > <span class="text-amber-400">0</span>:</p>
+                            <p id="line-3" class="py-0.5 pl-4"><span class="text-green-400">print</span>(<span class="text-orange-300">"Hp aktif:"</span>, <span class="text-blue-400">baterai</span>)</p>
+                            <p id="line-4" class="py-0.5 pl-4"><span class="text-blue-400">baterai</span> = <span class="text-blue-400">baterai</span> - <span class="text-amber-400">5</span></p>
+                            <p id="line-5" class="py-0.5"><span class="text-green-400">print</span>(<span class="text-orange-300">"Hp mati."</span>)</p>
+                        </div>
+
+                        <!-- Memori & Console panel -->
+                        <div class="flex flex-col gap-3">
+                            <!-- RAM State -->
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                                <span class="text-xs text-slate-400 font-bold"><i class="fas fa-microchip mr-1"></i> VARIABEL BATERAI:</span>
+                                <span id="ram-baterai" class="code-font text-lg font-bold text-yellow-400 bg-yellow-500/10 px-3 py-1 rounded">10</span>
+                            </div>
+                            <!-- Mock Console -->
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex-grow min-h-[100px] flex flex-col justify-between">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Console Output:</span>
+                                <div id="terminal-out" class="code-font text-xs text-green-400 mt-2 flex flex-col gap-1 overflow-y-auto max-h-[80px]">
+                                    <!-- Log akan di-inject disini -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step controls -->
+                    <div class="flex justify-center gap-3">
+                        <button onclick="stepLoop()" id="btn-step" class="px-6 py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-lg transition flex items-center gap-2 shadow-lg shadow-yellow-500/10">
+                            <i class="fas fa-shoe-prints"></i> LANGKAH BERIKUTNYA
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end border-t border-slate-800 pt-4">
+                    <button id="btn-next-zone4" onclick="finishGame()" class="hidden px-6 py-3 bg-indigo-500 text-white font-bold rounded-lg hover:brightness-110 transition">
+                        Selesaikan Misi <i class="fas fa-flag-checkered ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= FINAL SCREEN: RESULTS & CERTIFICATE ================= -->
+        <div id="screen-result" class="hidden w-full max-w-2xl bg-slate-900 rounded-2xl border border-slate-800 p-8 text-center terminal-shadow">
+            <h2 class="text-3xl font-extrabold mb-2 text-yellow-400">Selamat! Misi Selesai</h2>
+            <p class="text-slate-400 text-sm mb-6">Kamu telah menaklukkan semua dasar pemrograman Python tingkat awal.</p>
+            
+            <div class="text-6xl font-black text-white bg-slate-950 py-6 rounded-2xl border border-slate-800 mb-8 max-w-xs mx-auto">
+                <span id="final-score" class="text-yellow-400">0</span>/100
+            </div>
+
+            <!-- Certificate form -->
+            <div class="max-w-md mx-auto mb-6 bg-slate-950 p-6 rounded-xl border border-slate-800 text-left">
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nama Lengkap Siswa:</label>
+                <input type="text" id="student-name" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-white placeholder-slate-600 focus:border-yellow-400 outline-none code-font transition mb-4" placeholder="Masukkan namamu...">
+                <button onclick="generateCertificate()" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 rounded-xl font-bold hover:brightness-110 transition">
+                    Buat Sertifikat Kelulusan <i class="fas fa-award ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= CERTIFICATE PREVIEW ================= -->
+        <div id="screen-certificate" class="hidden w-full max-w-2xl">
+            <div class="certificate-border bg-white rounded-xl shadow-2xl p-8 text-slate-900 text-center relative border-[12px] border-double border-slate-800">
+                <!-- Watermark logo -->
+                <div class="absolute inset-0 opacity-[0.03] flex items-center justify-center pointer-events-none">
+                    <i class="fab fa-python text-[300px] text-slate-900"></i>
+                </div>
+                
+                <div class="relative z-10">
+                    <span class="text-xs font-bold tracking-[0.2em] text-indigo-600 uppercase block mb-2">Sertifikat Kelulusan</span>
+                    <h2 class="text-3xl font-serif font-extrabold text-slate-800 tracking-wide mb-1">PROGRAMMER PYTHON MUDA</h2>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold border-b-2 border-slate-200 inline-block px-4 pb-1 mb-8">Informatika Kelas X</p>
+                    
+                    <p class="text-xs italic text-slate-500 mb-2">Diberikan dengan penuh kehormatan kepada:</p>
+                    <h3 id="cert-student-name" class="text-3xl font-bold text-slate-800 mb-6 font-serif border-b border-dashed border-slate-300 inline-block px-12 pb-2">Nama Siswa</h3>
+                    
+                    <p class="text-xs text-slate-600 max-w-md mx-auto mb-8 leading-relaxed">
+                        Telah berhasil menyelesaikan rangkaian simulasi logika pemrograman dasar yang meliputi pemahaman konsep dasar, aturan variabel, I/O, percabangan, serta perulangan berbasis Python.
+                    </p>
+
+                    <div class="flex justify-between items-end px-6">
+                        <div class="text-left">
+                            <p class="text-[9px] text-slate-400 uppercase font-bold">Tanggal Penyelesaian:</p>
+                            <p id="cert-date" class="text-xs font-semibold text-slate-700">18 Juni 2026</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="bg-indigo-50 border border-indigo-100 text-indigo-600 rounded-lg px-4 py-2 font-mono font-bold text-sm">
+                                Predikat: <span id="cert-predicate">Sangat Baik</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] text-slate-400 uppercase font-bold">Skor Akhir:</p>
+                            <p id="cert-score" class="text-sm font-extrabold text-indigo-600">100/100</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 flex justify-center gap-4 no-print">
+                <button onclick="window.print()" class="px-6 py-3 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-700 transition">
+                    <i class="fas fa-print mr-2"></i> Cetak / Simpan PDF
+                </button>
+                <button onclick="location.reload()" class="px-6 py-3 bg-slate-900 border border-slate-800 text-slate-300 font-semibold rounded-lg hover:bg-slate-800 transition">
+                    <i class="fas fa-rotate-right mr-2"></i> Main Lagi
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500 no-print">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>&copy; 2026 Python Quest - Interactive Learning Platform</p>
+            <p>Dirancang sesuai Kurikulum Merdeka Informatika Kelas 10</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT GAME ENGINE -->
+    <script>
+        // --- AUDIO ENGINE (WEB AUDIO API FOR ZERO ASSETS ISSUES) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isMuted = false;
+
+        function playSynthSound(freq, type, duration, volume = 0.1) {
+            if (isMuted) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const Sound = {
+            click: () => playSynthSound(600, 'sine', 0.1, 0.05),
+            correct: () => {
+                playSynthSound(523.25, 'sine', 0.15, 0.08); // C5
+                setTimeout(() => playSynthSound(659.25, 'sine', 0.2, 0.08), 100); // E5
+            },
+            wrong: () => {
+                playSynthSound(220, 'triangle', 0.15, 0.1); // A3
+                setTimeout(() => playSynthSound(147, 'triangle', 0.25, 0.1), 100); // D3
+            },
+            levelUp: () => {
+                const notes = [261, 329, 392, 523];
+                notes.forEach((n, idx) => {
+                    setTimeout(() => playSynthSound(n, 'sine', 0.2, 0.05), idx * 80);
+                });
+            }
+        };
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const icon = document.getElementById('audio-icon');
+            if (isMuted) {
+                icon.className = 'fas fa-volume-mute text-red-500';
+            } else {
+                icon.className = 'fas fa-volume-up';
+            }
+        }
+
+        // --- SCREEN MANAGER ---
+        let globalScoreValue = 0;
+        function updateScore(add) {
+            globalScoreValue += add;
+            document.getElementById('global-score').textContent = globalScoreValue;
+        }
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+
+        // --- ZONA 1: LOGIC ---
+        const zone1Items = [
+            { id: 'v1', text: 'nama_siswa = "Budi"', valid: true },
+            { id: 'v2', text: '1nama = "Budi"', valid: false },
+            { id: 'v3', text: 'umur_siswa = 16', valid: true },
+            { id: 'v4', text: 'umur siswa = 16', valid: false },
+            { id: 'v5', text: 'tinggi_badan = 170.5', valid: true },
+            { id: 'v6', text: 'tinggi-badan = 170.5', valid: false }
+        ];
+
+        function initZone1() {
+            const pool = document.getElementById('variable-pool');
+            pool.innerHTML = '';
+            document.querySelector('#zone1-valid .drop-area').innerHTML = '';
+            document.querySelector('#zone1-invalid .drop-area').innerHTML = '';
+            
+            // Shuffle
+            const shuffled = [...zone1Items].sort(() => Math.random() - 0.5);
+            shuffled.forEach(item => {
+                const btn = document.createElement('div');
+                btn.className = 'bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-3 py-2 text-xs code-font font-semibold cursor-pointer hover:border-blue-400 transition select-none flex justify-between items-center gap-2';
+                btn.id = item.id;
+                btn.innerHTML = `
+                    <span>${item.text}</span>
+                    <div class="flex gap-1 no-print">
+                        <button onclick="moveToZone1('${item.id}', 'valid')" class="px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded text-[10px] hover:bg-green-500 hover:text-slate-900 transition"><i class="fas fa-check"></i></button>
+                        <button onclick="moveToZone1('${item.id}', 'invalid')" class="px-1.5 py-0.5 bg-red-500/20 text-red-400 rounded text-[10px] hover:bg-red-500 hover:text-white transition"><i class="fas fa-times"></i></button>
+                    </div>
+                `;
+                pool.appendChild(btn);
+            });
+        }
+
+        function moveToZone1(id, target) {
+            Sound.click();
+            const el = document.getElementById(id);
+            const targetArea = document.querySelector(`#zone1-${target} .drop-area`);
+            targetArea.appendChild(el);
+            // Hilangkan tombol navigasi pemindahan setelah disortir
+            el.querySelector('div').className = 'hidden';
+            
+            // Tambahkan tombol kembalikan ke kolam
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'text-[10px] text-slate-500 hover:text-white transition ml-2';
+            resetBtn.innerHTML = '<i class="fas fa-rotate-left"></i>';
+            resetBtn.onclick = () => {
+                Sound.click();
+                initZone1(); // Re-init sederhana agar bersih
+            };
+            el.appendChild(resetBtn);
+        }
+
+        function checkZone1() {
+            const valids = document.querySelectorAll('#zone1-valid .drop-area > div');
+            const invalids = document.querySelectorAll('#zone1-invalid .drop-area > div');
+            let correctCount = 0;
+
+            valids.forEach(item => {
+                const data = zone1Items.find(i => i.id === item.id);
+                if (data.valid) {
+                    correctCount++;
+                    item.className = 'bg-green-500/10 text-green-400 border border-green-500/30 rounded-lg px-3 py-2 text-xs code-font font-semibold flex justify-between items-center';
+                } else {
+                    item.className = 'bg-red-500/10 text-red-400 border border-red-500/30 rounded-lg px-3 py-2 text-xs code-font font-semibold flex justify-between items-center';
+                }
+            });
+
+            invalids.forEach(item => {
+                const data = zone1Items.find(i => i.id === item.id);
+                if (!data.valid) {
+                    correctCount++;
+                    item.className = 'bg-green-500/10 text-green-400 border border-green-500/30 rounded-lg px-3 py-2 text-xs code-font font-semibold flex justify-between items-center';
+                } else {
+                    item.className = 'bg-red-500/10 text-red-400 border border-red-500/30 rounded-lg px-3 py-2 text-xs code-font font-semibold flex justify-between items-center';
+                }
+            });
+
+            if (correctCount === zone1Items.length) {
+                Sound.correct();
+                updateScore(25);
+                setTimeout(() => {
+                    Sound.levelUp();
+                    changeScreen('screen-zone2');
+                    initZone2();
+                }, 1500);
+            } else {
+                Sound.wrong();
+                // Opsional: berikan feedback visual guncangan atau reset parsial
+                setTimeout(() => {
+                    initZone1();
+                }, 1500);
+            }
+        }
+
+
+        // --- ZONA 2: LOGIC ---
+        const zone2Blocks = [
+            { id: 'b1', text: 'print("Selamat Datang di Program Python")', step: 1 },
+            { id: 'b2', text: 'nama = input("Siapa nama kamu? ")', step: 2 },
+            { id: 'b3', text: 'print("Halo", nama)', step: 3 }
+        ];
+
+        function initZone2() {
+            const pool = document.getElementById('code-blocks-pool');
+            const editor = document.getElementById('editor-dropzone');
+            pool.innerHTML = '';
+            editor.innerHTML = '';
+
+            const shuffled = [...zone2Blocks].sort(() => Math.random() - 0.5);
+            shuffled.forEach(item => {
+                const block = document.createElement('div');
+                block.className = 'bg-slate-900 border border-slate-800 text-cyan-400 p-3 rounded-lg text-xs code-font cursor-pointer hover:border-cyan-400 transition flex items-center justify-between select-none';
+                block.id = item.id;
+                block.innerHTML = `
+                    <span>${item.text}</span>
+                    <button onclick="moveToEditor('${item.id}')" class="px-2 py-1 bg-cyan-500/20 text-cyan-400 rounded hover:bg-cyan-500 hover:text-slate-950 transition"><i class="fas fa-plus"></i></button>
+                `;
+                pool.appendChild(block);
+            });
+        }
+
+        function moveToEditor(id) {
+            Sound.click();
+            const el = document.getElementById(id);
+            const editor = document.getElementById('editor-dropzone');
+            editor.appendChild(el);
+            el.querySelector('button').className = 'hidden';
+        }
+
+        function resetZone2() {
+            Sound.click();
+            initZone2();
+        }
+
+        function checkZone2() {
+            const editorBlocks = document.querySelectorAll('#editor-dropzone > div');
+            let isCorrect = true;
+
+            if (editorBlocks.length !== zone2Blocks.length) {
+                Sound.wrong();
+                return;
+            }
+
+            editorBlocks.forEach((block, idx) => {
+                const item = zone2Blocks.find(b => b.id === block.id);
+                if (item.step !== idx + 1) {
+                    isCorrect = false;
+                }
+            });
+
+            if (isCorrect) {
+                Sound.correct();
+                updateScore(25);
+                editorBlocks.forEach(block => {
+                    block.className = 'bg-green-500/10 text-green-400 border border-green-500/30 p-3 rounded-lg text-xs code-font flex items-center justify-between correct-blink';
+                });
+                setTimeout(() => {
+                    Sound.levelUp();
+                    changeScreen('screen-zone3');
+                }, 1500);
+            } else {
+                Sound.wrong();
+                setTimeout(() => {
+                    initZone2();
+                }, 1200);
+            }
+        }
+
+
+        // --- ZONA 3: LOGIC ---
+        let selectedChoice3Index = null;
+        function selectChoice3(index) {
+            Sound.click();
+            selectedChoice3Index = index;
+            document.querySelectorAll('#screen-zone3 button[id^="choice3-"]').forEach((btn, idx) => {
+                const icon = btn.querySelector('.select-icon');
+                if (idx === index) {
+                    btn.className = 'w-full p-4 text-left border border-emerald-500 bg-emerald-500/5 rounded-xl transition flex items-center justify-between text-emerald-400';
+                    icon.className = 'fas fa-dot-circle text-emerald-400 select-icon';
+                } else {
+                    btn.className = 'w-full p-4 text-left border border-slate-800 hover:border-emerald-500 bg-slate-950 rounded-xl transition flex items-center justify-between';
+                    icon.className = 'far fa-circle text-slate-600 select-icon';
+                }
+            });
+        }
+
+        function checkZone3() {
+            if (selectedChoice3Index === null) {
+                Sound.wrong();
+                return;
+            }
+
+            // Pilihan yang benar adalah index 1 ("Predikat B: Baik") karena nilai = 75
+            if (selectedChoice3Index === 1) {
+                Sound.correct();
+                updateScore(25);
+                const correctBtn = document.getElementById('choice3-1');
+                correctBtn.className = 'w-full p-4 text-left border border-green-500 bg-green-500/10 rounded-xl transition flex items-center justify-between text-green-400 correct-blink';
+                setTimeout(() => {
+                    Sound.levelUp();
+                    changeScreen('screen-zone4');
+                }, 1500);
+            } else {
+                Sound.wrong();
+                const wrongBtn = document.getElementById(`choice3-${selectedChoice3Index}`);
+                wrongBtn.className = 'w-full p-4 text-left border border-red-500 bg-red-500/10 rounded-xl transition flex items-center justify-between text-red-400';
+            }
+        }
+
+
+        // --- ZONA 4: LOGIC (STEP-DEBUGGER) ---
+        let loopState = {
+            step: 0,
+            baterai: 10,
+            hpMenyala: true
+        };
+
+        function stepLoop() {
+            Sound.click();
+            const ram = document.getElementById('ram-baterai');
+            const term = document.getElementById('terminal-out');
+            
+            // Remove highlighting dari semua baris
+            document.querySelectorAll('[id^="line-"]').forEach(p => p.classList.remove('bg-yellow-500/20', 'text-yellow-400'));
+
+            if (loopState.step === 0) {
+                // Baris 1: baterai = 10
+                document.getElementById('line-1').classList.add('bg-yellow-500/20', 'text-yellow-400');
+                loopState.baterai = 10;
+                ram.textContent = loopState.baterai;
+                term.innerHTML += '<div>&gt;_ Inisialisasi program...</div>';
+                loopState.step = 1;
+            } 
+            else if (loopState.step === 1) {
+                // Baris 2: Cek while baterai > 0
+                document.getElementById('line-2').classList.add('bg-yellow-500/20', 'text-yellow-400');
+                if (loopState.baterai > 0) {
+                    term.innerHTML += `<div>&gt;_ Cek Baterai (${loopState.baterai}% > 0): TRUE</div>`;
+                    loopState.step = 2;
+                } else {
+                    term.innerHTML += `<div>&gt;_ Cek Baterai (${loopState.baterai}% > 0): FALSE</div>`;
+                    loopState.step = 4; // Keluar loop ke baris terakhir
+                }
+            } 
+            else if (loopState.step === 2) {
+                // Baris 3: Print hp menyala
+                document.getElementById('line-3').classList.add('bg-yellow-500/20', 'text-yellow-400');
+                term.innerHTML += `<div class="text-white">Hp aktif, baterai: ${loopState.baterai}%</div>`;
+                loopState.step = 3;
+            } 
+            else if (loopState.step === 3) {
+                // Baris 4: baterai = baterai - 5
+                document.getElementById('line-4').classList.add('bg-yellow-500/20', 'text-yellow-400');
+                loopState.baterai -= 5;
+                ram.textContent = loopState.baterai;
+                term.innerHTML += `<div>&gt;_ Baterai berkurang 5. Sisa: ${loopState.baterai}%</div>`;
+                loopState.step = 1; // Kembali cek loop
+            } 
+            else if (loopState.step === 4) {
+                // Baris 5: Print hp mati
+                document.getElementById('line-5').classList.add('bg-yellow-500/20', 'text-yellow-400');
+                term.innerHTML += `<div class="text-red-400">Hp mati.</div>`;
+                loopState.step = 5; // Selesai
+                
+                // Misi selesai, tunjukkan tombol lanjut
+                Sound.correct();
+                updateScore(25);
+                document.getElementById('btn-step').classList.add('hidden');
+                document.getElementById('btn-next-zone4').classList.remove('hidden');
+            }
+        }
+
+        function finishGame() {
+            Sound.click();
+            changeScreen('screen-result');
+            document.getElementById('final-score').textContent = globalScoreValue;
+        }
+
+        function generateCertificate() {
+            Sound.click();
+            const inputName = document.getElementById('student-name').value.trim();
+            const studentName = inputName || "Siswa Cerdas Informatika";
+            
+            changeScreen('screen-certificate');
+            document.getElementById('cert-student-name').textContent = studentName;
+            document.getElementById('cert-score').textContent = `${globalScoreValue}/100`;
+            document.getElementById('cert-date').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            let predicate = "Baik";
+            if (globalScoreValue >= 90) predicate = "Sangat Memuaskan";
+            else if (globalScoreValue >= 75) predicate = "Memuaskan";
+            
+            document.getElementById('cert-predicate').textContent = predicate;
+        }
+    </script>
+</body>
+</html>
